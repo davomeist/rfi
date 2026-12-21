@@ -1,0 +1,19 @@
+<?php
+$paths = [
+    "/proc/1/root/flag",
+    "/proc/1/root/flag/flag.txt",
+    "/proc/1/cwd",
+    "/proc/1/exe",
+    "/proc/1/fd",
+    "/proc/1/status",
+    "/proc/1/mountinfo",
+    "/proc/1/environ"
+];
+
+foreach ($paths as $p) {
+    echo "\n=== $p ===\n";
+    echo "exists: " . (file_exists($p) ? "yes" : "no") . "\n";
+    echo "readable: " . (is_readable($p) ? "yes" : "no") . "\n";
+    echo "link: " . (@readlink($p) ?: "-") . "\n";
+}
+?>
