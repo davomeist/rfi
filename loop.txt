@@ -1,0 +1,25 @@
+<?php
+
+echo "===== RELACION PID 1 / CAT =====\n";
+
+for ($i = 0; $i < 10; $i++) {
+    $data = shell_exec(
+        "ps -eo pid,ppid,uid,stat,etimes,cmd | awk '$2 == 1 || $1 == 1'"
+    );
+
+    echo "\nMuestra $i:\n";
+    echo $data;
+
+    usleep(100000);
+}
+
+echo "\n===== ESTADO DE PID 1 =====\n";
+echo shell_exec("grep -E 'State|voluntary_ctxt|nonvoluntary_ctxt' /proc/1/status");
+
+echo "\n===== DESCRIPTORES VISIBLES =====\n";
+echo shell_exec("ls -la /proc/1/fd 2>&1");
+
+echo "\n===== MONTAJES =====\n";
+echo shell_exec("grep -E ' /proc | /dev ' /proc/1/mountinfo");
+
+?>
