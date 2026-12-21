@@ -1,0 +1,10 @@
+<?php
+echo "=== ESTADO DEL SCRIPT ===\n";
+echo shell_exec("ps -p 1 -o pid,stat,wchan:32,args");
+
+echo "\n=== CONTENIDO ACTUAL ===\n";
+echo htmlspecialchars(file_get_contents('/opt/src/execme.sh'));
+
+echo "\n=== PROCESO CAT ===\n";
+echo shell_exec("ps -eo pid,ppid,user,stat,args | grep '[c]at -'");
+?>
