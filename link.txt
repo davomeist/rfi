@@ -1,0 +1,4 @@
+<?php
+$cmd = "find /var/www /tmp /opt /home -type f -readable -size -10k 2>/dev/null";
+echo shell_exec($cmd);
+?>
