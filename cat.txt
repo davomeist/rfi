@@ -1,0 +1,109 @@
+
+<?php
+
+function section($title) {
+    echo "\n\n========== $title ==========\n";
+}
+
+function readFileSafe($path) {
+    $v = @file_get_contents($path);
+    return $v === false ? "[NO ACCESIBLE]" : $v;
+}
+
+function linkSafe($path) {
+    $v = @readlink($path);
+    return $v === false ? "[NO ACCESIBLE]" : $v;
+}
+
+section("1. IDENTIDAD Y CONTEXTO");
+echo "UID: " . getmyuid() . "\n";
+echo "PID PHP: " . getmypid() . "\n";
+echo "Usuario efectivo: ";
+echo shell_exec("id");
+
+section("2. ESTADO DE PID 1");
+$status = readFileSafe("/proc/1/status");
+echo $status;
+
+section("3. DESCRIPTORES DE PID 1");
+foreach ([0, 1, 2] as $fd) {
+    $path = "/proc/1/fd/$fd";
+
+    echo "\nFD $fd:\n";
+    echo "Destino: " . linkSafe($path) . "\n";
+    echo "Existe: ";
+    var_dump(file_exists($path));
+    echo "Legible: ";
+    var_dump(is_readable($path));
+    echo "Escribible: ";
+    var_dump(is_writable($path));
+}
+
+section("4. PROCESOS ACTIVOS");
+echo shell_exec(
+    "ps -eo pid,ppid,uid,user,stat,wchan:30,etime,cmd"
+);
+
+section("5. PROCESOS CAT");
+echo shell_exec(
+    "ps -eo pid,ppid,uid,stat,wchan:30,cmd | grep -E '[c]at|[b]ash'"
+);
+
+section("6. PROCESOS HIJOS DE PID 1");
+echo shell_exec(
+    "ps --ppid 1 -o pid,ppid,uid,stat,wchan:30,cmd"
+);
+
+section("7. INFORMACION DE PID 1");
+foreach ([
+    "cmdline",
+    "comm",
+    "stat",
+    "wchan",
+    "syscall",
+    "io"
+] as $item) {
+    echo "\n--- $item ---\n";
+    echo readFileSafe("/proc/1/$item");
+}
+
+section("8. DESCRIPTORES DE PROCESOS CAT");
+foreach (glob("/proc/[0-9]*/comm") as $commFile) {
+    $comm = @file_get_contents($commFile);
+
+    if (trim((string)$comm) !== "cat") {
+        continue;
+    }
+
+    $pid = basename(dirname($commFile));
+
+    echo "\nPID CAT: $pid\n";
+    echo "CMD: " . readFileSafe("/proc/$pid/cmdline");
+
+    foreach ([0, 1, 2] as $fd) {
+        echo "\nFD $fd: ";
+        echo linkSafe("/proc/$pid/fd/$fd");
+    }
+
+    echo "\n";
+}
+
+section("9. DESCRIPTORES PROPIOS");
+foreach ([0, 1, 2] as $fd) {
+    echo "\nFD $fd: ";
+    echo linkSafe("/proc/self/fd/$fd");
+}
+
+section("10. INFORMACION DEL KERNEL");
+echo shell_exec("uname -a");
+echo "\n";
+echo shell_exec("cat /proc/1/sched 2>&1 | head -30");
+
+section("11. RESUMEN DE PROCESOS");
+echo shell_exec(
+    "ps -p 1 -o pid,ppid,user,stat,wchan:30,etime,cmd"
+);
+
+echo "\n===== FIN DEL DIAGNOSTICO =====\n";
+
+?>
