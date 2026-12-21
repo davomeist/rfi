@@ -1,0 +1,28 @@
+<?php
+header("Content-Type: text/plain");
+
+$cmds = [
+    "=== MODULOS APACHE ===",
+    "apache2ctl -M 2>&1",
+
+    "=== VHOSTS ===",
+    "apache2ctl -S 2>&1",
+
+    "=== CONFIGURACIONES APACHE ===",
+    "grep -RniE 'ScriptAlias|SetHandler|ProxyPass|cgi-bin|Suexec|User|Group|Include' /etc/apache2 2>/dev/null",
+
+    "=== SCRIPTS WEB ===",
+    "find /var/www/html -maxdepth 5 -type f -printf '%M %u:%g %p\\n' 2>/dev/null",
+
+    "=== CONFIGURACION PHP ===",
+    "php -i 2>/dev/null | grep -Ei 'auto_prepend_file|auto_append_file|user_ini.filename|extension_dir|session.save_path'"
+];
+
+foreach ($cmds as $cmd) {
+    if (strpos($cmd, "===") === 0) {
+        echo "\n$cmd\n";
+    } else {
+        echo shell_exec($cmd . " 2>&1");
+    }
+}
+?>
