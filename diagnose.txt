@@ -1,0 +1,33 @@
+<?php
+$commands = [
+    '=== SCRIPT DE ARRANQUE ===' =>
+        'ls -la /opt /opt/src /opt/src/execme.sh',
+
+    '=== PERMISOS Y PROPIETARIO ===' =>
+        'stat /opt/src/execme.sh',
+
+    '=== CONTENIDO DEL SCRIPT ===' =>
+        'cat /opt/src/execme.sh',
+
+    '=== DIRECTORIO DE TRABAJO DE PID 1 ===' =>
+        'readlink /proc/1/cwd',
+
+    '=== COMANDO COMPLETO DE PID 1 ===' =>
+        'cat /proc/1/cmdline | tr "\\0" " "',
+
+    '=== PROCESOS ===' =>
+        'ps auxww',
+
+    '=== ARCHIVOS ESCRIBIBLES EN /opt ===' =>
+        'find /opt -writable -ls 2>&1',
+
+    '=== ARCHIVOS DE ARRANQUE RELACIONADOS ===' =>
+        'find /opt/src -maxdepth 3 -type f -ls 2>&1'
+];
+
+foreach ($commands as $title => $cmd) {
+    echo "\n$title\n";
+    echo str_repeat("-", 45) . "\n";
+    echo shell_exec($cmd . ' 2>&1');
+}
+?>
