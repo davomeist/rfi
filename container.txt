@@ -1,8 +1,18 @@
-echo "=== VARIABLES RELACIONADAS ==="
-env | sort | grep -Ei 'docker|container|restart|health|host|incus|lxc'
+<?php
 
-echo "=== CGROUPS ==="
-cat /proc/1/cgroup
+echo "=== VARIABLES RELACIONADAS ===\n";
+echo shell_exec("env | sort | grep -Ei 'docker|container|restart|health|host|incus|lxc' 2>&1");
 
-echo "=== PROCESOS DE ARRANQUE ==="
-ps -p 1,76 -o pid,ppid,user,stat,args
+echo "\n=== CGROUPS ===\n";
+echo shell_exec("cat /proc/1/cgroup 2>&1");
+
+echo "\n=== PROCESOS DE ARRANQUE ===\n";
+echo shell_exec("ps -p 1,76 -o pid,ppid,user,stat,args 2>&1");
+
+echo "\n=== ENTRYPOINT ===\n";
+echo shell_exec("ls -l /opt/src/execme.sh; stat /opt/src/execme.sh 2>&1");
+
+echo "\n=== ATRIBUTOS ===\n";
+echo shell_exec("lsattr /opt/src/execme.sh 2>&1");
+
+?>
