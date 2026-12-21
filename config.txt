@@ -1,0 +1,17 @@
+
+<?php
+echo "=== PHP CONFIG ===\n";
+echo "disable_functions: " . ini_get('disable_functions') . "\n";
+echo "open_basedir: " . ini_get('open_basedir') . "\n";
+echo "allow_url_include: " . ini_get('allow_url_include') . "\n";
+echo "allow_url_fopen: " . ini_get('allow_url_fopen') . "\n";
+
+echo "\n=== IDENTIDAD ===\n";
+echo shell_exec('id 2>&1');
+
+echo "\n=== PROCESO ROOT ===\n";
+echo shell_exec('ps -p 1 -o pid,user,comm,args 2>&1');
+
+echo "\n=== CONFIGURACION PHP CRON ===\n";
+echo @file_get_contents('/etc/cron.d/php') ?: "No accesible";
+?>
