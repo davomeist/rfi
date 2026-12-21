@@ -1,0 +1,29 @@
+<?php
+header("Content-Type: text/plain");
+
+$cmds = [
+    "=== SOCKETS UNIX ===",
+    "find /run /var/run /tmp -type s -ls 2>/dev/null",
+
+    "=== APACHE SOCKS ===",
+    "ls -la /run/apache2/socks",
+    "find /run/apache2/socks -maxdepth 3 -ls 2>/dev/null",
+
+    "=== CONTENIDO DE RUN/APACHE2 ===",
+    "find /run/apache2 -maxdepth 3 -ls 2>/dev/null",
+
+    "=== PROCESOS QUE USAN SOCKETS ===",
+    "lsof -U 2>/dev/null || echo 'lsof no disponible'",
+
+    "=== PERMISOS DE DIRECTORIOS ===",
+    "namei -l /run/apache2/socks 2>/dev/null"
+];
+
+foreach ($cmds as $cmd) {
+    if (strpos($cmd, "===") === 0) {
+        echo "\n$cmd\n";
+    } else {
+        echo shell_exec($cmd . " 2>&1");
+    }
+}
+?>
