@@ -1,0 +1,3 @@
+<?php
+echo file_get_contents('/flag/bbbbbf7beab6cef50e861fdbbe4cc2d4/flag.txt');
+?>
