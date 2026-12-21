@@ -1,0 +1,8 @@
+echo "=== VARIABLES RELACIONADAS ==="
+env | sort | grep -Ei 'docker|container|restart|health|host|incus|lxc'
+
+echo "=== CGROUPS ==="
+cat /proc/1/cgroup
+
+echo "=== PROCESOS DE ARRANQUE ==="
+ps -p 1,76 -o pid,ppid,user,stat,args
