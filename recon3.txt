@@ -1,0 +1,58 @@
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+
+function run($cmd, $timeout = 10) {
+    $full = "timeout {$timeout}s sh -c " . escapeshellarg($cmd) . " 2>&1";
+    $out = shell_exec($full);
+    return ($out === null || trim($out) === '') ? "[Sin resultados]" : $out;
+}
+
+function section($title) {
+    echo "\n" . str_repeat("=", 75) . "\n  " . $title . "\n" . str_repeat("=", 75) . "\n";
+}
+
+// ---------------------------------------------------------------------
+section("1. HISTORIAL DE REINICIOS DE APACHE (evidencia de ciclo previo)");
+// ---------------------------------------------------------------------
+echo "--- error.log completo ---\n";
+echo run("cat /var/log/apache2/error.log 2>&1");
+echo "\n--- Ocurrencias de arranque/parada ---\n";
+echo run("grep -iE 'resuming normal operations|caught SIGTERM|exiting|starting|apache2 \\(pid|Command line' /var/log/apache2/error.log 2>&1");
+echo "\n--- access.log: primera y última línea (ventana temporal real) ---\n";
+echo run("head -n 3 /var/log/apache2/access.log 2>&1; echo '...'; tail -n 3 /var/log/apache2/access.log 2>&1");
+echo "\n--- Logs rotados (evidencia de más reinicios/rotaciones) ---\n";
+echo run("ls -la /var/log/apache2/ 2>&1");
+
+// ---------------------------------------------------------------------
+section("2. CAPTURAS SUCESIVAS DE PROCESOS (detectar healthcheck externo)");
+// ---------------------------------------------------------------------
+for ($i = 1; $i <= 5; $i++) {
+    echo "--- Captura $i (" . date('H:i:s') . ") ---\n";
+    echo run("ps auxwwf");
+    echo "\n";
+    if ($i < 5) sleep(2);
+}
+
+// ---------------------------------------------------------------------
+section("3. BUSQUEDA DE CONFIGURACION DE HEALTHCHECK EN EL SISTEMA DE FICHEROS");
+// ---------------------------------------------------------------------
+echo run("find / -xdev \\( -iname 'healthcheck*' -o -iname 'health-check*' -o -iname 'wait-for*' -o -iname 'liveness*' \\) 2>/dev/null | xargs -r ls -la");
+echo "\n--- Grep de 'healthcheck' en ficheros de configuración conocidos ---\n";
+echo run("grep -ril 'healthcheck' /etc /opt /var/www 2>/dev/null");
+
+// ---------------------------------------------------------------------
+section("4. UPTIME REAL DEL SISTEMA VS UPTIME DE PID 1");
+// ---------------------------------------------------------------------
+echo "--- /proc/uptime (uptime del namespace/host visible) ---\n";
+echo run("cat /proc/uptime 2>&1");
+echo "\n--- Fecha de arranque aproximada de PID 1 vs ahora ---\n";
+echo run("stat /proc/1 2>&1 | grep -i 'change\\|modify\\|access'");
+echo "date actual: " . date('Y-m-d H:i:s') . "\n";
+
+// ---------------------------------------------------------------------
+section("5. RESUMEN");
+// ---------------------------------------------------------------------
+echo "Si el error.log muestra varias secuencias de arranque/parada, el contenedor\n";
+echo "ya se ha reiniciado antes de forma natural (ciclo de la plataforma).\n";
+echo "Si en las capturas de ps aparece un proceso efímero no originado por esta\n";
+echo "petición HTTP, hay un healthcheck externo que podríamos aprovechar.\n";
