@@ -1,0 +1,28 @@
+<?php
+$files = [
+    '/flag/flag.txt',
+    '/flag/bbbbbf7beab6cef50e861fdbbe4cc2d4/flag.txt'
+];
+
+foreach ($files as $file) {
+    echo "\n=== $file ===\n";
+    clearstatcache(true, $file);
+
+    if (file_exists($file)) {
+        $s = stat($file);
+        printf(
+            "UID=%d GID=%d MODO=%04o TAMAÑO=%d\n",
+            $s['uid'],
+            $s['gid'],
+            $s['mode'] & 07777,
+            $s['size']
+        );
+        echo "Legible por PHP: " . (is_readable($file) ? 'SI' : 'NO') . "\n";
+    } else {
+        echo "No existe\n";
+    }
+}
+
+echo "\n=== MONTAJES ===\n";
+echo shell_exec("grep ' /flag ' /proc/mounts 2>&1");
+?>
