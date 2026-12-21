@@ -1,0 +1,18 @@
+<?php
+
+echo "===== CONFIGURACION APACHE =====\n";
+echo shell_exec("apache2ctl -S 2>&1");
+echo shell_exec("apache2ctl -M 2>&1");
+
+echo "\n===== CONFIGURACION PHP =====\n";
+echo shell_exec("php -i | grep -E 'auto_prepend_file|auto_append_file|user_ini.filename|user_ini.cache_ttl'");
+
+echo "\n===== ARCHIVOS DE CONFIGURACION =====\n";
+echo shell_exec("ls -la /etc/apache2/conf-enabled /etc/apache2/mods-enabled");
+
+echo "\n===== ARCHIVOS DE EJECUCION =====\n";
+echo shell_exec("find /opt/src /etc/apache2 -type f -writable -ls 2>&1");
+
+echo "\n===== PROCESOS APACHE =====\n";
+echo shell_exec("ps -p 76 -o pid,ppid,user,uid,cmd");
+?>
