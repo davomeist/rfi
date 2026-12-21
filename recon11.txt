@@ -1,0 +1,16 @@
+<?php
+header("Content-Type: text/plain");
+
+foreach (glob('/proc/[0-9]*/status') as $f) {
+    $pid = basename(dirname($f));
+    $status = @file_get_contents($f);
+    preg_match('/^Uid:\s+(\d+)/m', $status, $m);
+    $uid = $m[1] ?? '?';
+
+    if ($uid === '0') {
+        $cmd = @file_get_contents("/proc/$pid/cmdline");
+        $cmd = str_replace("\0", " ", $cmd);
+        echo "PID=$pid CMD=$cmd\n";
+    }
+}
+?>
