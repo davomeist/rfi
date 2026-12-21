@@ -1,0 +1,36 @@
+<?php
+
+echo "===== PROCESOS =====\n";
+echo shell_exec("ps -eo pid,ppid,user,uid,gid,stat,etime,cmd --sort=uid 2>&1");
+
+echo "\n===== PROCESOS ROOT =====\n";
+
+foreach (glob("/proc/[0-9]*") as $p) {
+    $pid = basename($p);
+
+    $status = @file_get_contents("$p/status");
+    if (!$status) continue;
+
+    preg_match('/^Uid:\s+(\d+)/m', $status, $uid);
+    if (!isset($uid[1]) || $uid[1] != 0) continue;
+
+    $cmd = @file_get_contents("$p/cmdline");
+    $cmd = str_replace("\0", " ", $cmd);
+
+    $ppid = "";
+    preg_match('/^PPid:\s+(\d+)/m', $status, $parent);
+    if (isset($parent[1])) $ppid = $parent[1];
+
+    echo "\nPID: $pid | PPID: $ppid\n";
+    echo "CMD: " . ($cmd ?: "[vacío]") . "\n";
+    echo "EXE: " . (@readlink("$p/exe") ?: "[no accesible]") . "\n";
+    echo "CWD: " . (@readlink("$p/cwd") ?: "[no accesible]") . "\n";
+}
+
+echo "\n===== TAREAS PROGRAMADAS =====\n";
+echo shell_exec("ls -la /etc/cron* /var/spool/cron 2>&1");
+
+echo "\n===== PROCESOS Y EJECUTABLES =====\n";
+echo shell_exec("ls -la /proc/1/exe /proc/1/cwd /proc/1/root 2>&1");
+
+?>
