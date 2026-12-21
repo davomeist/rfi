@@ -1,0 +1,40 @@
+
+<?php
+
+for ($i = 0; $i < 30; $i++) {
+    $out = shell_exec(
+        "ps -eo pid,ppid,uid,stat,cmd | grep '[c]at -'"
+    );
+
+    if ($out) {
+        echo "\n=== MUESTRA $i ===\n";
+        echo $out;
+
+        preg_match_all('/^\s*(\d+)\s+1\s+0\s+/m', $out, $matches);
+
+        foreach ($matches[1] as $pid) {
+            echo "\nPID CAT: $pid\n";
+
+            foreach ([0, 1, 2] as $fd) {
+                $path = "/proc/$pid/fd/$fd";
+
+                echo "FD $fd: ";
+                $link = @readlink($path);
+                var_dump($link);
+
+                echo "Accesible: ";
+                var_dump(file_exists($path));
+            }
+
+            echo "WCHAN: ";
+            var_dump(@file_get_contents("/proc/$pid/wchan"));
+
+            echo "STATUS:\n";
+            echo @file_get_contents("/proc/$pid/status");
+        }
+    }
+
+    usleep(50000);
+}
+
+?>
