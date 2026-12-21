@@ -1,0 +1,6 @@
+<?php
+foreach (["/var/www/html/index.php", "/var/www/html/contenido.php"] as $f) {
+    echo "\n=== $f ===\n";
+    echo file_get_contents($f);
+}
+?>
