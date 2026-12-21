@@ -1,0 +1,16 @@
+<?php
+header("Content-Type: text/plain");
+
+$f = "/opt/src/execme.sh";
+
+echo "=== SCRIPT ===\n";
+echo "Inode: " . fileinode($f) . "\n";
+echo "Tamaño: " . filesize($f) . "\n";
+echo "Última modificación: " . filemtime($f) . "\n";
+
+echo "\n=== CONTENIDO ACTUAL ===\n";
+echo file_get_contents($f);
+
+echo "\n=== PROCESOS ===\n";
+echo shell_exec("ps -o pid,ppid,stat,etime,args -p 1 --ppid 1");
+?>
