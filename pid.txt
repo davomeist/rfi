@@ -1,0 +1,14 @@
+<?php
+echo "STDIN: ";
+var_dump(is_readable("/proc/1/fd/0"));
+echo "STDOUT: ";
+var_dump(is_readable("/proc/1/fd/1"));
+echo "STDERR: ";
+var_dump(is_readable("/proc/1/fd/2"));
+
+echo "\nCMDLINE:\n";
+echo file_get_contents("/proc/1/cmdline");
+
+echo "\nCOMM:\n";
+echo file_get_contents("/proc/1/comm");
+?>
