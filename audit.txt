@@ -1,0 +1,39 @@
+<?php
+echo "=== ARBOL DE PROCESOS ===\n";
+echo shell_exec("ps -eo pid,ppid,user,group,stat,args --forest 2>&1");
+
+echo "\n=== PROCESOS ROOT ===\n";
+echo shell_exec("ps -eo pid,ppid,user,stat,args | awk '$3==\"root\"' 2>&1");
+
+echo "\n=== ARCHIVOS ESCRIBIBLES EN RUTAS RELEVANTES ===\n";
+echo shell_exec("
+find /opt /etc /usr/local /var/spool /var/www /run /tmp \
+-type f -writable -printf '%u:%g %m %p\\n' 2>/dev/null
+");
+
+echo "\n=== DIRECTORIOS ESCRIBIBLES ===\n";
+echo shell_exec("
+find /opt /etc /usr/local /var/spool /var/www /run \
+-type d -writable -printf '%u:%g %m %p\\n' 2>/dev/null
+");
+
+echo "\n=== CONFIGURACION DE SERVICIOS ===\n";
+echo shell_exec("
+find /etc/systemd /etc/init.d /etc/cron.d /etc/cron.daily \
+-type f -printf '%m %u:%g %p\\n' 2>/dev/null
+");
+
+echo "\n=== CAPACIDADES DE PROCESOS ===\n";
+foreach (glob('/proc/[0-9]*/status') as $f) {
+    $s = @file_get_contents($f);
+    if (preg_match('/^CapEff:\\s*(\\S+)/m', $s, $m)) {
+        if ($m[1] !== '0000000000000000') {
+            echo basename(dirname($f))." CapEff=".$m[1]."\n";
+        }
+    }
+}
+
+echo "\n=== BINARIOS CON CAPACIDADES ===\n";
+echo shell_exec("command -v getcap >/dev/null && getcap -r / 2>/dev/null || echo 'getcap no disponible'");
+
+?>
