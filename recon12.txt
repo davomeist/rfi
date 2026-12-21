@@ -1,0 +1,28 @@
+<?php
+header("Content-Type: text/plain");
+
+$files = [
+    "/usr/sbin/apache2",
+    "/etc/apache2/apache2.conf",
+    "/etc/apache2/envvars",
+    "/etc/apache2/sites-enabled/000-default.conf",
+    "/etc/apache2/mods-enabled/php8.2.load",
+    "/etc/php/8.2/apache2/php.ini",
+    "/opt/src/execme.sh",
+    "/opt/src/lalala.sh"
+];
+
+foreach ($files as $f) {
+    echo "\n=== $f ===\n";
+
+    if (!file_exists($f)) {
+        echo "NO EXISTE\n";
+        continue;
+    }
+
+    echo "Owner: " . fileowner($f) . "\n";
+    echo "Group: " . filegroup($f) . "\n";
+    echo "Permisos: " . substr(sprintf("%o", fileperms($f)), -4) . "\n";
+    echo "Writable: " . (is_writable($f) ? "SI" : "NO") . "\n";
+}
+?>
