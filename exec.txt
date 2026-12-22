@@ -1,0 +1,19 @@
+<?php
+echo "=== ESTADO DEL SCRIPT ===\n";
+
+$f = '/opt/src/execme.sh';
+
+clearstatcache(true, $f);
+
+echo "Legible: " . (is_readable($f) ? 'SI' : 'NO') . "\n";
+echo "Escribible: " . (is_writable($f) ? 'SI' : 'NO') . "\n";
+
+echo "\n=== CONTENIDO ACTUAL ===\n";
+echo file_get_contents($f);
+
+echo "\n=== PROCESO PADRE ===\n";
+echo @shell_exec("ps -o pid,ppid,uid,euid,stat,lstart,cmd -p 1");
+
+echo "\n=== PROCESOS HIJOS ===\n";
+echo @shell_exec("ps -o pid,ppid,uid,euid,stat,cmd --ppid 1");
+?>
