@@ -1,0 +1,65 @@
+
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+
+$dirs = [
+    "/var/www",
+    "/opt",
+    "/tmp",
+    "/home"
+];
+
+$pattern = '/password|passwd|secret|credential|token|root/i';
+
+echo "=== BUSQUEDA DE POSIBLES CREDENCIALES ===\n\n";
+
+foreach ($dirs as $dir) {
+    echo "\n--- DIRECTORIO: $dir ---\n";
+
+    if (!is_dir($dir) || !is_readable($dir)) {
+        echo "No accesible\n";
+        continue;
+    }
+
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator(
+            $dir,
+            FilesystemIterator::SKIP_DOTS
+        ),
+        RecursiveIteratorIterator::LEAVES_ONLY
+    );
+
+    foreach ($iterator as $file) {
+        if (!$file->isFile() || !$file->isReadable()) {
+            continue;
+        }
+
+        if ($file->getSize() > 102400) {
+            continue;
+        }
+
+        $path = $file->getPathname();
+
+        $content = @file_get_contents($path);
+
+        if ($content === false) {
+            continue;
+        }
+
+        if (preg_match($pattern, $content)) {
+            echo "\n[COINCIDENCIA] $path\n";
+
+            $lines = explode("\n", $content);
+
+            foreach ($lines as $number => $line) {
+                if (preg_match($pattern, $line)) {
+                    echo "Línea " . ($number + 1) . ": ";
+                    echo substr(trim($line), 0, 300) . "\n";
+                }
+            }
+        }
+    }
+}
+
+echo "\n=== FIN ===\n";
+?>
