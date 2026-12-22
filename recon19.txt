@@ -1,0 +1,19 @@
+<?php
+header("Content-Type: text/plain");
+
+$dir = "/var/www/html/img";
+
+echo "=== CONTENIDO Y TIPOS ===\n";
+echo shell_exec("ls -lai " . escapeshellarg($dir));
+
+echo "\n=== ENLACES SIMBOLICOS ===\n";
+echo shell_exec(
+    "find " . escapeshellarg($dir) . " -maxdepth 1 -type l -ls 2>/dev/null"
+);
+
+echo "\n=== PROPIETARIOS ===\n";
+echo shell_exec(
+    "stat -c '%n | %U:%G | %a | %F' " .
+    escapeshellarg($dir) . "/* 2>/dev/null"
+);
+?>
