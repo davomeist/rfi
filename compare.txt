@@ -1,0 +1,42 @@
+<?php
+$files = [
+    '/flag/flag.txt',
+    '/flag/bbbbbf7beab6cef50e861fdbbe4cc2d4/flag.txt'
+];
+
+foreach ($files as $f) {
+    echo "\n=== $f ===\n";
+
+    $s = @stat($f);
+
+    if (!$s) {
+        echo "No accesible\n";
+        continue;
+    }
+
+    printf(
+        "UID=%d GID=%d MODE=%04o SIZE=%d INODE=%d DEV=%d MTIME=%s\n",
+        $s['uid'],
+        $s['gid'],
+        $s['mode'] & 07777,
+        $s['size'],
+        $s['ino'],
+        $s['dev'],
+        date('c', $s['mtime'])
+    );
+}
+
+echo "\n=== MONTAJES ===\n";
+$mounts = @file('/proc/self/mountinfo');
+
+if ($mounts !== false) {
+    foreach ($mounts as $line) {
+        if (strpos($line, '/flag') !== false ||
+            strpos($line, 'overlay') !== false) {
+            echo $line;
+        }
+    }
+} else {
+    echo "mountinfo no accesible\n";
+}
+?>
