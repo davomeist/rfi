@@ -1,4 +1,19 @@
-for f in /etc/logrotate.d/*; do
-    echo "===== $f ====="
-    cat "$f"
-done
+<?php
+echo "=== LOGROTATE PRINCIPAL ===\n";
+foreach (['/etc/logrotate.conf'] as $f) {
+    if (is_readable($f)) {
+        echo "\n--- $f ---\n";
+        echo file_get_contents($f);
+    }
+}
+
+echo "\n=== CONFIGURACIONES ===\n";
+foreach (glob('/etc/logrotate.d/*') as $f) {
+    echo "\n--- $f ---\n";
+    if (is_readable($f)) {
+        echo file_get_contents($f);
+    } else {
+        echo "[NO LEGIBLE]\n";
+    }
+}
+?>
