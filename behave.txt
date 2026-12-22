@@ -1,0 +1,35 @@
+<?php
+echo "=== VARIABLES DEL PROCESO 1 ===\n";
+
+$env = @file_get_contents('/proc/1/environ');
+
+if ($env !== false) {
+    foreach (explode("\0", $env) as $entry) {
+        if (preg_match('/^(BASH|SHELL|PATH|PWD|SHLVL)=/', $entry)) {
+            echo $entry . "\n";
+        }
+    }
+} else {
+    echo "No accesible\n";
+}
+
+echo "\n=== FD DEL PROCESO 1 ===\n";
+
+foreach (['0', '1', '2', '255'] as $fd) {
+    $path = "/proc/1/fd/$fd";
+    echo "$fd: ";
+    $target = @readlink($path);
+    echo $target !== false ? $target : "NO ACCESIBLE";
+    echo "\n";
+}
+
+echo "\n=== ESTADO DEL ARCHIVO ===\n";
+
+clearstatcache(true, '/opt/src/execme.sh');
+
+$s = stat('/opt/src/execme.sh');
+
+echo "Inode: " . $s['ino'] . "\n";
+echo "Tamaño: " . $s['size'] . "\n";
+echo "Modificado: " . date('c', $s['mtime']) . "\n";
+?>
