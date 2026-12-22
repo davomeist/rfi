@@ -1,0 +1,41 @@
+<?php
+
+$base = '/flag/bbbbbf7beab6cef50e861fdbbe4cc2d4/flag.txt';
+
+echo "=== COMPROBACIONES ===\n";
+
+echo "file_exists: ";
+var_dump(file_exists($base));
+
+echo "is_file: ";
+var_dump(is_file($base));
+
+echo "is_readable: ";
+var_dump(is_readable($base));
+
+echo "realpath: ";
+var_dump(realpath($base));
+
+echo "\n=== INTENTOS DE LECTURA ===\n";
+
+$methods = [
+    'file_get_contents' => fn() => @file_get_contents($base),
+    'fopen' => fn() => @fopen($base, 'r'),
+    'readfile' => fn() => @readfile($base)
+];
+
+foreach ($methods as $name => $method) {
+    echo "\n$name: ";
+    $result = $method();
+
+    if (is_resource($result)) {
+        echo "RECURSO ABIERTO\n";
+        fclose($result);
+    } elseif ($result === false) {
+        echo "FALLO\n";
+    } else {
+        echo "Resultado obtenido (" . strlen((string)$result) . " bytes)\n";
+    }
+}
+
+?>
