@@ -1,0 +1,65 @@
+<?php
+error_reporting(0);
+
+$targets = [
+    '/opt/src',
+    '/var/www/html',
+    '/etc/php/8.2/apache2',
+    '/etc/apache2',
+    '/etc/apt/apt.conf.d',
+    '/etc/logrotate.d',
+    '/flag'
+];
+
+echo "========================================\n";
+echo "       ANALISIS CRONOLOGICO CTF 19\n";
+echo "========================================\n";
+
+echo "Fecha actual del servidor: " . date('Y-m-d H:i:s T') . "\n";
+echo "UID efectivo: " . posix_geteuid() . "\n";
+
+foreach ($targets as $target) {
+    echo "\n========================================\n";
+    echo "DIRECTORIO: $target\n";
+    echo "========================================\n";
+
+    if (!file_exists($target)) {
+        echo "NO EXISTE O NO ACCESIBLE\n";
+        continue;
+    }
+
+    $cmd = 'find ' . escapeshellarg($target)
+         . ' -maxdepth 4 -printf '
+         . escapeshellarg('%y|%p\n')
+         . ' 2>/dev/null';
+
+    $entries = shell_exec($cmd);
+
+    if (!$entries) {
+        echo "Sin resultados\n";
+        continue;
+    }
+
+    foreach (explode("\n", trim($entries)) as $entry) {
+        if ($entry === '') continue;
+
+        $parts = explode('|', $entry, 2);
+        $path = $parts[1] ?? '';
+
+        if (!$path) continue;
+
+        $statCmd = 'stat -c '
+            . escapeshellarg(
+                '%n|%A|%a|%U:%G|%s|birth=%w|mtime=%y|ctime=%z|atime=%x'
+            )
+            . ' -- ' . escapeshellarg($path)
+            . ' 2>/dev/null';
+
+        echo shell_exec($statCmd);
+    }
+}
+
+echo "\n========================================\n";
+echo "          FIN DEL ANALISIS\n";
+echo "========================================\n";
+?>
