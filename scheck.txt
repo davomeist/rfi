@@ -1,0 +1,31 @@
+<?php
+error_reporting(0);
+
+$dir = '/var/lib/php/sessions';
+$file = $dir . '/sess_reto19_probe';
+
+echo "=== SESIONES ===\n";
+
+echo "Directorio escribible: ";
+var_dump(is_writable($dir));
+
+$data = 'reto19_probe|s:8:"PRUEBA19";';
+
+$result = @file_put_contents($file, $data);
+
+echo "Escritura: ";
+var_dump($result !== false);
+
+if (file_exists($file)) {
+    $s = @stat($file);
+    echo "Archivo creado: SI\n";
+    echo "UID: " . $s['uid'] . "\n";
+    echo "GID: " . $s['gid'] . "\n";
+    echo "Permisos: " . sprintf('%04o', $s['mode'] & 07777) . "\n";
+    echo "Legible: ";
+    var_dump(is_readable($file));
+    @unlink($file);
+} else {
+    echo "Archivo creado: NO\n";
+}
+?>
