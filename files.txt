@@ -1,0 +1,29 @@
+<?php
+$paths = [
+    '/flag',
+    '/flag/bbbbbf7beab6cef50e861fdbbe4cc2d4',
+    '/flag/bbbbbf7beab6cef50e861fdbbe4cc2d4/flag.txt',
+    '/opt',
+    '/opt/src',
+    '/opt/src/execme.sh'
+];
+
+foreach ($paths as $p) {
+    echo "\n=== $p ===\n";
+
+    if (!file_exists($p)) {
+        echo "No existe o no es accesible\n";
+        continue;
+    }
+
+    echo "Permisos: " . substr(sprintf('%o', fileperms($p)), -4) . "\n";
+    echo "UID propietario: " . fileowner($p) . "\n";
+    echo "GID propietario: " . filegroup($p) . "\n";
+    echo "Lectura: " . (is_readable($p) ? 'SI' : 'NO') . "\n";
+    echo "Escritura: " . (is_writable($p) ? 'SI' : 'NO') . "\n";
+    echo "Ejecución/acceso: " . (is_executable($p) ? 'SI' : 'NO') . "\n";
+}
+
+echo "\n=== ACL TOOL ===\n";
+echo shell_exec("command -v getfacl 2>&1");
+?>
