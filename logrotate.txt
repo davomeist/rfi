@@ -1,0 +1,4 @@
+for f in /etc/logrotate.d/*; do
+    echo "===== $f ====="
+    cat "$f"
+done
