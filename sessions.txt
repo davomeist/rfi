@@ -1,0 +1,46 @@
+<?php
+echo "=== CONFIGURACION DE SESIONES ===\n";
+
+$keys = [
+    'session.save_handler',
+    'session.save_path',
+    'session.upload_progress.enabled',
+    'session.upload_progress.cleanup',
+    'session.upload_progress.prefix',
+    'session.upload_progress.name',
+    'session.serialize_handler',
+    'session.use_strict_mode',
+    'session.auto_start'
+];
+
+foreach ($keys as $key) {
+    echo $key . " = " . ini_get($key) . "\n";
+}
+
+$dir = ini_get('session.save_path');
+echo "\n=== DIRECTORIO DE SESIONES ===\n";
+echo "Ruta configurada: $dir\n";
+
+$path = explode(';', $dir);
+$path = end($path);
+
+if ($path && is_dir($path)) {
+    echo "Existe: SI\n";
+    echo "Legible: " . (is_readable($path) ? 'SI' : 'NO') . "\n";
+    echo "Escribible: " . (is_writable($path) ? 'SI' : 'NO') . "\n";
+
+    foreach (glob(rtrim($path, '/') . '/*') as $f) {
+        $s = @stat($f);
+        printf(
+            "%s | permisos=%o | uid=%d | gid=%d | tamaño=%d\n",
+            $f,
+            $s['mode'] & 07777,
+            $s['uid'],
+            $s['gid'],
+            $s['size']
+        );
+    }
+} else {
+    echo "No se puede inspeccionar el directorio configurado.\n";
+}
+?>
