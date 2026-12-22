@@ -1,0 +1,66 @@
+<?php
+$targets = [
+    '/etc/apt',
+    '/etc/logrotate.conf',
+    '/etc/logrotate.d',
+    '/etc',
+    '/opt',
+    '/var/www'
+];
+
+$patterns = [
+    'Pre-Invoke',
+    'Post-Invoke',
+    'DPkg::',
+    'execme.sh',
+    'lalala.sh',
+    '/tmp',
+    '/var/tmp',
+    '/var/www',
+    '/opt/src'
+];
+
+foreach ($targets as $target) {
+    echo "\n=== BUSCANDO EN $target ===\n";
+
+    if (!is_dir($target)) {
+        continue;
+    }
+
+    $it = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator(
+            $target,
+            FilesystemIterator::SKIP_DOTS
+        ),
+        RecursiveIteratorIterator::LEAVES_ONLY
+    );
+
+    foreach ($it as $file) {
+        if (!$file->isFile() || !$file->isReadable()) {
+            continue;
+        }
+
+        if ($file->getSize() > 200000) {
+            continue;
+        }
+
+        $content = @file_get_contents($file->getPathname());
+        if ($content === false) {
+            continue;
+        }
+
+        $lines = explode("\n", $content);
+
+        foreach ($lines as $n => $line) {
+            foreach ($patterns as $pattern) {
+                if (stripos($line, $pattern) !== false) {
+                    echo $file->getPathname()
+                        . ':' . ($n + 1)
+                        . ': ' . trim($line) . "\n";
+                    break;
+                }
+            }
+        }
+    }
+}
+?>
