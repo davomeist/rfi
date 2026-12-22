@@ -1,0 +1,22 @@
+<?php
+header("Content-Type: text/plain");
+
+echo "=== PATH DE APACHE ===\n";
+echo shell_exec("echo \$PATH");
+
+echo "\n=== UBICACION DE CURL ===\n";
+echo shell_exec("command -v curl");
+
+echo "\n=== PERMISOS DE DIRECTORIOS DEL PATH ===\n";
+
+$path = explode(":", trim(shell_exec("echo \$PATH")));
+
+foreach ($path as $dir) {
+    echo "\n$dir\n";
+    echo "Existe: " . (is_dir($dir) ? "SI" : "NO") . "\n";
+    echo "Writable: " . (is_writable($dir) ? "SI" : "NO") . "\n";
+}
+
+echo "\n=== SCRIPT LALALA ===\n";
+echo file_get_contents("/opt/src/lalala.sh");
+?>
