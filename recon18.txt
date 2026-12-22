@@ -1,0 +1,16 @@
+<?php
+header("Content-Type: text/plain");
+
+echo "=== SESIONES PHP ===\n";
+echo shell_exec("ls -lah /var/lib/php/sessions");
+
+echo "\n=== CONFIGURACION DE SESIONES ===\n";
+echo shell_exec(
+    "grep -E 'session.save_path|session.save_handler|session.gc_maxlifetime' /etc/php/8.2/apache2/php.ini"
+);
+
+echo "\n=== ARCHIVOS DE SESION LEGIBLES ===\n";
+echo shell_exec(
+    "find /var/lib/php/sessions -maxdepth 1 -type f -readable -ls 2>/dev/null"
+);
+?>
