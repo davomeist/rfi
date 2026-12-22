@@ -1,0 +1,149 @@
+<?php
+
+header("Content-Type: text/plain; charset=UTF-8");
+
+$dir = "/var/www/html/img/";
+$files = glob($dir . "lalala*.jpg");
+
+echo "========================================\n";
+echo " ANALISIS DE IMAGENES LALALA\n";
+echo "========================================\n";
+echo "Directorio: $dir\n";
+echo "Archivos encontrados: " . count($files) . "\n";
+
+$hashes = [];
+
+foreach ($files as $file) {
+
+    $name = basename($file);
+    $data = @file_get_contents($file);
+
+    if ($data === false) {
+        echo "\n[$name] ERROR DE LECTURA\n";
+        continue;
+    }
+
+    $size = strlen($data);
+    $sha = hash("sha256", $data);
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->buffer($data);
+
+    echo "\n\n========================================\n";
+    echo "ARCHIVO: $name\n";
+    echo "========================================\n";
+
+    echo "Tamaño: $size bytes\n";
+    echo "MIME: $mime\n";
+    echo "SHA256: $sha\n";
+
+    // Duplicados
+    if (isset($hashes[$sha])) {
+        echo "[!] IDENTICO A: " . $hashes[$sha] . "\n";
+    } else {
+        $hashes[$sha] = $name;
+    }
+
+    // Cabecera
+    echo "\n--- CABECERA HEX ---\n";
+    echo bin2hex(substr($data, 0, 32)) . "\n";
+
+    // Información de imagen
+    echo "\n--- DIMENSIONES ---\n";
+
+    $info = @getimagesize($file);
+
+    if ($info) {
+        echo "Ancho: {$info[0]}\n";
+        echo "Alto: {$info[1]}\n";
+        echo "Tipo: {$info['mime']}\n";
+    } else {
+        echo "No es una imagen reconocible por PHP\n";
+    }
+
+    // Metadatos EXIF
+    echo "\n--- EXIF ---\n";
+
+    if (function_exists("exif_read_data") && $info &&
+        $info['mime'] === "image/jpeg") {
+
+        $exif = @exif_read_data($file, null, true);
+
+        if ($exif) {
+            print_r($exif);
+        } else {
+            echo "Sin EXIF legible\n";
+        }
+    } else {
+        echo "EXIF no disponible o formato incompatible\n";
+    }
+
+    // Marcador final JPEG
+    echo "\n--- MARCADOR JPEG FINAL ---\n";
+
+    $eoi = strrpos($data, "\xFF\xD9");
+
+    if ($eoi !== false) {
+        echo "FFD9 encontrado en offset: $eoi\n";
+
+        $extra = substr($data, $eoi + 2);
+
+        echo "Bytes posteriores al JPEG: " . strlen($extra) . "\n";
+
+        if (strlen($extra) > 0) {
+            echo "Contenido HEX: " . bin2hex(substr($extra, 0, 256)) . "\n";
+            echo "Contenido legible: " .
+                preg_replace('/[^\x20-\x7E]/', '.', substr($extra, 0, 500)) . "\n";
+        }
+    } else {
+        echo "No se encuentra el marcador FFD9\n";
+    }
+
+    // Cadenas legibles
+    echo "\n--- CADENAS LEGIBLES ---\n";
+
+    preg_match_all('/[\x20-\x7E]{5,}/', $data, $matches);
+
+    if (count($matches[0]) > 0) {
+        foreach (array_slice(array_unique($matches[0]), 0, 100) as $str) {
+            echo $str . "\n";
+        }
+    } else {
+        echo "No se encontraron cadenas legibles\n";
+    }
+
+    // Búsqueda de flags
+    echo "\n--- POSIBLES FLAGS ---\n";
+
+    if (preg_match_all('/[A-Za-z0-9_]{2,20}\{[^}\r\n]{1,150}\}/',
+        $data, $flags)) {
+        foreach (array_unique($flags[0]) as $flag) {
+            echo "[!] $flag\n";
+        }
+    } else {
+        echo "No se encontraron patrones de flag\n";
+    }
+
+    // Cadenas Base64 candidatas
+    echo "\n--- CANDIDATOS BASE64 ---\n";
+
+    preg_match_all('/(?<![A-Za-z0-9+\/])[A-Za-z0-9+\/]{20,}={0,2}(?![A-Za-z0-9+\/])/',
+        $data, $b64);
+
+    foreach (array_slice(array_unique($b64[0]), 0, 20) as $candidate) {
+        $decoded = base64_decode($candidate, true);
+
+        if ($decoded !== false) {
+            echo "Candidato: $candidate\n";
+            echo "Decodificado HEX: " . bin2hex(substr($decoded, 0, 100)) . "\n";
+            echo "Decodificado texto: " .
+                preg_replace('/[^\x20-\x7E]/', '.', substr($decoded, 0, 200)) . "\n";
+        }
+    }
+
+    echo "\n";
+}
+
+echo "\n========================================\n";
+echo " FIN DEL ANALISIS\n";
+echo "========================================\n";
+
+?>
