@@ -1,0 +1,13 @@
+<?php
+$files = [
+    "/etc/apache2/sites-enabled/000-default.conf",
+    "/etc/apache2/apache2.conf",
+    "/etc/apache2/conf-enabled/serve-cgi-bin.conf"
+];
+
+foreach ($files as $file) {
+    echo "\n===== $file =====\n";
+    $content = @file_get_contents($file);
+    echo $content !== false ? $content : "NO SE PUEDE LEER";
+}
+?>
