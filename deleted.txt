@@ -1,0 +1,21 @@
+<?php
+
+echo "========== ARCHIVOS ELIMINADOS ABIERTOS ==========\n";
+
+echo shell_exec(
+    "find /proc/[0-9]*/fd -type l -lname '* (deleted)' -ls 2>&1"
+);
+
+echo "\n========== LOGS DISPONIBLES ==========\n";
+
+echo shell_exec(
+    "find /var/log -maxdepth 3 -type f -printf '%p | %s bytes | %TY-%Tm-%Td %TH:%TM\n' 2>&1"
+);
+
+echo "\n========== ARCHIVOS OCULTOS ==========\n";
+
+echo shell_exec(
+    "find /opt /var/www /tmp /var/cache /var/lib -name '.*' -print 2>&1"
+);
+
+?>
