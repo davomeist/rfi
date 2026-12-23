@@ -1,0 +1,20 @@
+<?php
+
+$commands = [
+    "stat -c '%A %U:%G %n' /var/backups",
+    "ls -la /var/backups",
+    "stat -c '%A %U:%G %n' /usr/libexec/dpkg/dpkg-db-backup",
+    "stat -c '%A %U:%G %n' /usr/bin/savelog",
+    "stat -c '%A %U:%G %n' /usr/bin/tar",
+    "stat -c '%A %U:%G %n' /usr/bin/cp",
+    "ps -ef | grep -E '[d]pkg-db-backup|[c]ron|[s]ystemd'",
+    "ls -la /etc/cron.daily/",
+    "ls -la /var/backups/"
+];
+
+foreach ($commands as $cmd) {
+    echo "\n===== $cmd =====\n";
+    echo shell_exec($cmd . " 2>&1");
+}
+
+?>
