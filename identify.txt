@@ -1,0 +1,22 @@
+<?php
+
+echo "========== ACCESO A FDINFO ==========\n";
+echo shell_exec("ls -la /proc/1/fdinfo/ 2>&1");
+
+echo "\n========== INFORMACIÓN DEL PROCESO ==========\n";
+echo shell_exec("cat /proc/1/status 2>&1 | grep -E '^(Name|State|Uid|Gid|TracerPid|CapEff|NoNewPrivs):'");
+
+echo "\n========== INFORMACIÓN DEL SCRIPT ==========\n";
+echo shell_exec("stat /opt/src/execme.sh 2>&1");
+
+echo "\n========== COMPROBACIÓN DE ACCESO ==========\n";
+foreach ([
+    "/proc/1/fd/255",
+    "/proc/1/fdinfo/255",
+    "/proc/1/cmdline"
+] as $path) {
+    echo "$path: ";
+    echo file_exists($path) ? "existe\n" : "no accesible\n";
+}
+
+?>
