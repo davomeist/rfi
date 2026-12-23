@@ -1,6 +1,6 @@
 <?php
 
-$host = "https://wide-initiative-mrna-come.trycloudflare.com";
+$host = "wide-initiative-mrna-come.trycloudflare.com";
 $port = 4444;
 
 $sock = fsockopen($host, $port, $errno, $errstr, 10);
