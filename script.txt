@@ -1,0 +1,36 @@
+<?php
+
+$files = [
+    "/flag/flag.txt",
+    "/flag/bbbbbf7beab6cef50e861fdbbe4cc2d4/flag.txt"
+];
+
+foreach ($files as $file) {
+
+    echo "\n========== $file ==========\n";
+
+    clearstatcache(true, $file);
+
+    if (!file_exists($file)) {
+        echo "No existe o no es accesible\n";
+        continue;
+    }
+
+    $s = stat($file);
+
+    printf("Permisos: %04o\n", $s['mode'] & 07777);
+    echo "UID: " . $s['uid'] . "\n";
+    echo "GID: " . $s['gid'] . "\n";
+    echo "Tamaño: " . $s['size'] . " bytes\n";
+    echo "Inode: " . $s['ino'] . "\n";
+
+    echo "Legible por PHP: ";
+    var_export(is_readable($file));
+    echo "\n";
+
+    echo "Escribible por PHP: ";
+    var_export(is_writable($file));
+    echo "\n";
+}
+
+?>
