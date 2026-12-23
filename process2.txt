@@ -1,0 +1,29 @@
+<?php
+
+$pid = 3160378;
+
+echo "========== IDENTIDAD Y TIEMPO DE EJECUCIÓN ==========\n";
+echo shell_exec("ps -p $pid -o pid,ppid,uid,euid,gid,egid,lstart,etime,stat,args");
+
+echo "\n========== STATUS ==========\n";
+echo shell_exec("cat /proc/$pid/status 2>&1");
+
+echo "\n========== CMDLINE ==========\n";
+echo shell_exec("cat /proc/$pid/cmdline 2>&1 | tr '\\0' ' '");
+
+echo "\n========== DIRECTORIO ACTUAL ==========\n";
+echo shell_exec("readlink /proc/$pid/cwd 2>&1");
+
+echo "\n========== EJECUTABLE ==========\n";
+echo shell_exec("readlink /proc/$pid/exe 2>&1");
+
+echo "\n========== DESCRIPTORES ==========\n";
+echo shell_exec("ls -la /proc/$pid/fd 2>&1");
+
+echo "\n========== HIJOS ==========\n";
+echo shell_exec("ps --ppid $pid -o pid,ppid,uid,euid,stat,args");
+
+echo "\n========== COMPARACIÓN CON PID 1 ==========\n";
+echo shell_exec("ps -p 1,$pid -o pid,ppid,uid,euid,lstart,etime,stat,args");
+
+?>
