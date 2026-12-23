@@ -1,0 +1,61 @@
+<?php
+
+echo "========== 1. IDENTIDAD ==========\n";
+echo shell_exec("id");
+
+echo "\n========== 2. TAREAS PROGRAMADAS ==========\n";
+echo shell_exec("
+grep -RniE 'img|backup|cp |tar |zip|find |execme|lalala' \
+/etc/cron* /etc/logrotate.d /etc/systemd 2>/dev/null
+");
+
+echo "\n========== 3. SCRIPTS Y BINARIOS RELACIONADOS ==========\n";
+echo shell_exec("
+grep -RniE 'img|backup|execme|lalala' \
+/opt /usr/local/bin /usr/local/sbin 2>/dev/null
+");
+
+echo "\n========== 4. DIRECTORIOS WORLD-WRITABLE ==========\n";
+echo shell_exec("
+find /var/www /opt /tmp /var/backups \
+-type d -perm -0002 -ls 2>/dev/null
+");
+
+echo "\n========== 5. ARCHIVOS WORLD-WRITABLE ==========\n";
+echo shell_exec("
+find /var/www /opt /tmp /var/backups \
+-type f -perm -0002 -ls 2>/dev/null
+");
+
+echo "\n========== 6. PROCESOS ROOT ==========\n";
+echo shell_exec("
+ps -eo user,uid,pid,ppid,args | awk '$2 == 0'
+");
+
+echo "\n========== 7. PROCESOS QUE USAN DIRECTORIOS SOSPECHOSOS ==========\n";
+echo shell_exec("
+ps auxww | grep -E '[t]ar|[c]p |[z]ip|[b]ackup|[e]xecme|[l]alala'
+");
+
+echo "\n========== 8. REFERENCIAS A DIRECTORIOS WEB EN CRON ==========\n";
+echo shell_exec("
+grep -RniE '/var/www|/tmp|/opt/src' \
+/etc/cron* /etc/logrotate.d /etc/systemd 2>/dev/null
+");
+
+echo "\n========== 9. PERMISOS DE LOS ELEMENTOS CLAVE ==========\n";
+echo shell_exec("
+stat -c '%A %U:%G %n' \
+/var/www/html \
+/var/www/html/img \
+/opt/src \
+/opt/src/execme.sh \
+/opt/src/lalala.sh \
+/flag \
+2>&1
+");
+
+echo "\n========== 10. RESULTADO ==========\n";
+echo "Investigación terminada.\n";
+
+?>
