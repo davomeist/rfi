@@ -1,0 +1,38 @@
+<?php
+
+$file = "/opt/src/execme.sh";
+
+$original = <<<'BASH'
+#!/bin/bash
+
+cp /etc/php/8.2/apache2/php.ini /etc/php/8.2/apache2/php.ini.OLD
+cat /etc/php/8.2/apache2/php.ini.OLD | sed s/"allow_url_include = Off"/"allow_url_include = On"/ > /etc/php/8.2/apache2/php.ini
+
+RANDDIR=`echo $RANDOM$RANDOM$RANDOM$RANDOM | md5sum | cut -f "1" -d " "`
+
+mkdir /flag/$RANDDIR
+mkdir /var/www/html/img/
+chmod 777 /var/www/html/img
+cp /flag/flag.txt /flag/$RANDDIR/flag.txt
+chmod 700 /flag/flag.txt
+cd /var/www/html/
+cd /var/www/html/img/
+/opt/src/lalala.sh
+service apache2 start
+
+while [ 1 == 1 ]; do
+    cat -
+done
+BASH;
+
+if (file_put_contents($file, $original, LOCK_EX) === false) {
+    die("ERROR: no se pudo restaurar execme.sh\n");
+}
+
+chmod($file, 0777);
+
+echo "Restauración escrita.\n";
+echo "Tamaño actual: " . filesize($file) . " bytes\n";
+echo "SHA256: " . hash_file("sha256", $file) . "\n";
+
+?>
