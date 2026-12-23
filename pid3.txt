@@ -1,8 +1,22 @@
-echo "=== FICHERO ==="
-stat -c 'inode=%i modo=%a propietario=%U:%G tamaño=%s' /opt/src/execme.sh
+<?php
 
-echo "=== PERMISOS DE ESCRITURA ==="
-test -w /opt/src/execme.sh && echo "www-data puede escribir" || echo "www-data no puede escribir"
+echo "========== INFORMACIÓN DEL FICHERO ==========\n";
+echo shell_exec("stat -c 'inode=%i modo=%a propietario=%U:%G tamaño=%s' /opt/src/execme.sh 2>&1");
 
-echo "=== DESCRIPTORES DE PID 1 ==="
-ls -l /proc/1/fd 2>&1
+echo "\n========== PERMISOS DE ESCRITURA ==========\n";
+if (is_writable("/opt/src/execme.sh")) {
+    echo "www-data puede escribir en execme.sh\n";
+} else {
+    echo "www-data NO puede escribir en execme.sh\n";
+}
+
+echo "\n========== DESCRIPTORES DE PID 1 ==========\n";
+echo shell_exec("ls -l /proc/1/fd 2>&1");
+
+echo "\n========== DESCRIPTOR DEL SCRIPT ==========\n";
+echo shell_exec("readlink /proc/1/fd/255 2>&1");
+
+echo "\n========== IDENTIDAD DEL PROCESO ==========\n";
+echo shell_exec("ps -p 1 -o pid,ppid,uid,euid,stat,args");
+
+?>
