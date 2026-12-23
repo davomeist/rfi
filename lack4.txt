@@ -1,0 +1,31 @@
+<?php
+header("Content-Type: text/plain");
+function sep($t){ echo "\n===== $t =====\n"; }
+function run($c){ $o=shell_exec("timeout 5 $c 2>&1"); echo $o===null?"[fallo/timeout]\n":$o."\n"; }
+
+sep("cron.d/php");
+run("cat /etc/cron.d/php");
+
+sep("cron.d/e2scrub_all");
+run("cat /etc/cron.d/e2scrub_all");
+
+sep("mods-available/php8.2.conf");
+run("cat /etc/apache2/mods-available/php8.2.conf");
+
+sep("conf-available/security.conf");
+run("cat /etc/apache2/conf-available/security.conf");
+
+sep("www-data groups / grupo de log");
+run("id www-data");
+run("ls -la /var/log/ | grep apache2");
+
+sep("Escribibilidad DocumentRoot");
+run("ls -la /var/www/html/");
+run("touch /var/www/html/._test_write 2>&1 && echo ESCRIBIBLE && rm /var/www/html/._test_write");
+
+sep("Procesos cron/anacron huerfanos (reconfirmación)");
+run("ps aux | grep -i -E 'cron|anacron' | grep -v grep");
+
+sep("Mata procesos grep colgados anteriores (opcional, liberar recursos)");
+run("kill -9 1179167 1179170 1179171 1336972 1336976 1336977 2>&1");
+?>
