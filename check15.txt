@@ -1,0 +1,14 @@
+<?php
+
+for ($i = 0; $i < 15; $i++) {
+    echo "\n===== MUESTRA $i =====\n";
+
+    echo shell_exec("
+        ps -eo pid,ppid,uid,euid,lstart,stat,args |
+        grep -E '[e]xecme.sh|[l]alala.sh|[c]at -'
+    ");
+
+    usleep(500000);
+}
+
+?>
