@@ -1,0 +1,43 @@
+<?php
+
+echo "========== DIRECTORIOS INICIALES ==========\n";
+echo shell_exec("find /flag -mindepth 1 -maxdepth 1 -type d -printf '%f %TY-%Tm-%Td %TH:%TM:%TS\n'");
+
+echo "\n========== MONITORIZACIÓN DE EXECME ==========\n";
+
+for ($i = 0; $i < 100; $i++) {
+
+    $processes = shell_exec(
+        "ps -eo pid,ppid,uid,stat,args | grep '[e]xecme.sh'"
+    );
+
+    $lines = explode("\n", trim($processes));
+
+    foreach ($lines as $line) {
+
+        if (preg_match('/^\s*(\d+)\s+1\s+0\s+/', $line, $m)) {
+
+            $pid = $m[1];
+
+            echo "\n--- NUEVA INSTANCIA PID $pid ---\n";
+            echo $line . "\n";
+
+            echo shell_exec(
+                "cat /proc/$pid/status 2>&1 | grep -E '^(Name|Uid|Gid|CapEff|NoNewPrivs):'"
+            );
+
+            echo shell_exec(
+                "cat /proc/$pid/cmdline 2>/dev/null | tr '\\0' ' '"
+            );
+
+            echo "\n";
+        }
+    }
+
+    usleep(100000);
+}
+
+echo "\n========== DIRECTORIOS FINALES ==========\n";
+echo shell_exec("find /flag -mindepth 1 -maxdepth 1 -type d -printf '%f %TY-%Tm-%Td %TH:%TM:%TS\n'");
+
+?>
