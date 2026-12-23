@@ -1,0 +1,8 @@
+echo "=== FICHERO ==="
+stat -c 'inode=%i modo=%a propietario=%U:%G tamaño=%s' /opt/src/execme.sh
+
+echo "=== PERMISOS DE ESCRITURA ==="
+test -w /opt/src/execme.sh && echo "www-data puede escribir" || echo "www-data no puede escribir"
+
+echo "=== DESCRIPTORES DE PID 1 ==="
+ls -l /proc/1/fd 2>&1
