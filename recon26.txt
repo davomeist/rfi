@@ -1,0 +1,31 @@
+<?php
+
+$file = "/opt/src/execme.sh";
+$marker = "/tmp/execme_probe";
+
+$original = file_get_contents($file);
+
+$needle = "while [ 1 == 1 ]; do\n";
+
+if (strpos($original, $needle) === false) {
+    die("No se encuentra el bloque esperado. Abortando.");
+}
+
+if (file_exists($marker)) {
+    unlink($marker);
+}
+
+$modified = str_replace(
+    $needle,
+    $needle . "    /usr/bin/touch $marker\n",
+    $original
+);
+
+if (file_put_contents($file, $modified, LOCK_EX) === false) {
+    die("No se pudo modificar el fichero.");
+}
+
+echo "Modificación realizada.\n";
+echo "Instrucción insertada dentro del bucle.\n";
+
+?>
