@@ -1,0 +1,16 @@
+<?php
+$paths = [
+    "/var/run/docker.sock",
+    "/run/docker.sock",
+    "/run/containerd/containerd.sock",
+    "/var/run/containerd/containerd.sock"
+];
+
+foreach ($paths as $p) {
+    echo "\n=== $p ===\n";
+    echo "Existe: " . (file_exists($p) ? "SI" : "NO") . "\n";
+    echo "Socket: " . (filetype($p) === "socket" ? "SI" : "NO") . "\n";
+    echo "Legible: " . (is_readable($p) ? "SI" : "NO") . "\n";
+    echo "Escribible: " . (is_writable($p) ? "SI" : "NO") . "\n";
+}
+?>
