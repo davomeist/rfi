@@ -1,0 +1,30 @@
+<?php
+header("Content-Type: text/plain");
+function sep($t){ echo "\n===== $t =====\n"; }
+function run($c){ $o=shell_exec("timeout 5 $c 2>&1"); echo $o===null?"[fallo/timeout]\n":$o."\n"; }
+
+sep("Apache config");
+foreach ([
+    "/etc/apache2/apache2.conf",
+    "/etc/apache2/sites-enabled/000-default.conf",
+    "/etc/apache2/conf-enabled/serve-cgi-bin.conf"
+] as $f) { echo "--- $f ---\n"; echo is_readable($f)?file_get_contents($f):"No accesible\n"; }
+
+sep("apache2ctl -S / -M");
+run("apache2ctl -S");
+run("apache2ctl -M");
+
+sep("conf-enabled / mods-enabled");
+run("ls -la /etc/apache2/conf-enabled/ /etc/apache2/mods-enabled/");
+
+sep("Procesos");
+run("ps -eo pid,ppid,uid,euid,stat,args");
+
+sep("Cron");
+run("ls -la /etc/cron.d/ /etc/cron.daily/ /etc/crontab /var/spool/cron/crontabs/");
+run("for f in /etc/cron.d/*; do echo -- \$f --; cat \$f 2>/dev/null; done");
+
+sep("Logrotate");
+run("cat /etc/logrotate.d/apache2");
+run("ls -la /var/log/apache2/");
+?>
