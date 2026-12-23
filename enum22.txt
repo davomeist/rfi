@@ -1,0 +1,107 @@
+
+<?php
+error_reporting(0);
+set_time_limit(180);
+
+function section($name) {
+    echo "\n\n";
+    echo str_repeat("=", 75) . "\n";
+    echo "### " . $name . "\n";
+    echo str_repeat("=", 75) . "\n";
+}
+
+function runcheck($name, $cmd) {
+    section($name);
+    $out = shell_exec($cmd . " 2>&1");
+    echo ($out !== null && trim($out) !== "")
+        ? $out
+        : "[Sin resultados o comando no disponible]\n";
+}
+
+/* IDENTIDAD Y SISTEMA */
+runcheck("IDENTIDAD", "id; whoami; groups; umask");
+runcheck("SISTEMA", "uname -a; cat /etc/os-release; hostname; uptime");
+runcheck("USUARIOS", "getent passwd; getent group");
+runcheck("VARIABLES DE ENTORNO", "env | sort");
+runcheck("PATH", "echo \"$PATH\"; command -v bash php python3 perl curl wget");
+
+/* PROCESOS */
+runcheck("PROCESOS ROOT", "ps -eo pid,ppid,uid,euid,gid,stat,lstart,args --width 250");
+runcheck("PROCESOS Y COMANDOS SOSPECHOSOS",
+    "ps auxww | grep -Ei 'cron|timer|backup|exec|flag|php|bash|python|docker' | grep -v grep");
+runcheck("PROCESOS DE PID 1",
+    "cat /proc/1/status; tr '\\0' ' ' </proc/1/cmdline; echo");
+
+/* PRIVILEGIOS */
+runcheck("SUDO", "sudo -n -l");
+runcheck("SUID Y SGID",
+    "find / -type f \\( -perm -4000 -o -perm -2000 \\) -ls 2>/dev/null");
+runcheck("CAPABILITIES", "getcap -r / 2>/dev/null");
+runcheck("ARCHIVOS ESCRIBIBLES",
+    "find / -type f -writable -not -path '/proc/*' -not -path '/sys/*' -not -path '/dev/*' -not -path '/run/*' 2>/dev/null | head -300");
+runcheck("DIRECTORIOS ESCRIBIBLES",
+    "find / -type d -writable -not -path '/proc/*' -not -path '/sys/*' -not -path '/dev/*' 2>/dev/null | head -300");
+
+/* GRUPOS Y CONTENEDORES */
+runcheck("GRUPOS PRIVILEGIADOS",
+    "id; grep -Ei 'docker|lxd|lxc|disk|adm|shadow|sudo|staff|video' /etc/group");
+runcheck("DOCKER Y CONTENEDORES",
+    "ls -la /var/run/docker.sock /run/docker.sock /run/podman/podman.sock /run/containerd/containerd.sock /var/run/containerd/containerd.sock 2>/dev/null; command -v docker podman runc ctr");
+runcheck("INDICADORES DE CONTENEDOR",
+    "cat /proc/1/cgroup; cat /proc/self/mountinfo; ls -la /.dockerenv /run/.containerenv 2>/dev/null");
+runcheck("NAMESPACES",
+    "ls -la /proc/1/ns /proc/self/ns 2>/dev/null");
+
+/* PLANIFICACIÓN Y SERVICIOS */
+runcheck("CRON",
+    "cat /etc/crontab 2>/dev/null; ls -la /etc/cron.* /var/spool/cron /var/spool/cron/crontabs 2>/dev/null");
+runcheck("SYSTEMD TIMERS",
+    "systemctl list-timers --all 2>/dev/null; ls -la /etc/systemd/system /lib/systemd/system 2>/dev/null");
+runcheck("INIT Y SERVICIOS",
+    "ls -la /etc/init.d /etc/rc*.d /etc/supervisor 2>/dev/null");
+runcheck("LOGROTATE",
+    "grep -RInE 'prerotate|postrotate|/var/www|/tmp|/opt|/flag' /etc/logrotate.conf /etc/logrotate.d 2>/dev/null");
+
+/* RUTAS, CONFIGURACIONES Y LIBRERÍAS */
+runcheck("PATH WRITABLE",
+    "for p in $(echo \"$PATH\" | tr ':' ' '); do ls -ld \"$p\" 2>/dev/null; test -w \"$p\" && echo \"WRITABLE: $p\"; done");
+runcheck("CONFIGURACIONES WEB Y OPT",
+    "find /var/www /opt /usr/local /etc/apache2 /etc/php -type f -readable 2>/dev/null | head -300");
+runcheck("CONFIGURACIONES CON RUTAS O CREDENCIALES",
+    "grep -RInE 'password|passwd|secret|token|credential|/flag|/var/www|/tmp|/opt/src' /var/www /opt /etc/apache2 /etc/cron* /etc/systemd 2>/dev/null | head -300");
+runcheck("BIBLIOTECAS Y RPATH",
+    "ldconfig -p 2>/dev/null | head -100; find /etc/ld.so.conf.d -type f -maxdepth 2 -exec cat {} \\; 2>/dev/null");
+runcheck("ARCHIVOS .SO MODIFICABLES",
+    "find /usr/local/lib /usr/lib -type f -writable 2>/dev/null | head -100");
+
+/* RED Y MONTAJES */
+runcheck("PUERTOS Y CONEXIONES",
+    "ss -lntup 2>/dev/null; netstat -lntup 2>/dev/null");
+runcheck("MONTAJES",
+    "mount; cat /etc/fstab 2>/dev/null");
+runcheck("NFS",
+    "cat /etc/exports 2>/dev/null; command -v showmount");
+runcheck("HOSTS Y DNS",
+    "cat /etc/hosts; cat /etc/resolv.conf");
+
+/* ARCHIVOS INTERESANTES */
+runcheck("ARCHIVOS DE HISTORIAL",
+    "ls -la /root /home /var/www /opt/src 2>/dev/null");
+runcheck("BACKUPS Y COPIAS",
+    "find /var/backups /tmp /var/tmp /opt /home -type f -readable 2>/dev/null | head -200");
+runcheck("ARCHIVOS DE CREDENCIALES ACCESIBLES",
+    "find /etc /var/www /opt /home -type f -readable \\( -name '*.env' -o -name '*config*' -o -name '*backup*' -o -name '*credential*' -o -name '*secret*' \\) 2>/dev/null | head -200");
+
+/* KERNEL Y DEFENSAS */
+runcheck("KERNEL Y DISTRIBUCIÓN",
+    "uname -r; cat /proc/version; cat /etc/debian_version 2>/dev/null");
+runcheck("DEFENSAS",
+    "command -v aa-status getenforce sestatus; cat /proc/sys/kernel/unprivileged_userns_clone 2>/dev/null; cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null");
+
+/* RETO 19: RUTAS CONOCIDAS */
+runcheck("RETO 19 - ARCHIVOS Y PERMISOS",
+    "ls -ld /flag /flag/bbbbbf7beab6cef50e861fdbbe4cc2d4 /opt/src /opt/src/execme.sh /opt/src/lalala.sh /var/www/html/img 2>&1; stat /flag/bbbbbf7beab6cef50e861fdbbe4cc2d4/flag.txt 2>&1");
+
+section("FIN");
+echo "Auditoría terminada.\n";
+?>
