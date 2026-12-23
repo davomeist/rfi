@@ -1,0 +1,10 @@
+<?php
+echo "=== SUDO ===\n";
+echo shell_exec("sudo -n -l 2>&1");
+
+echo "\n=== SUDOERS ===\n";
+echo shell_exec("cat /etc/sudoers 2>&1");
+
+echo "\n=== SUDOERS.D ===\n";
+echo shell_exec("ls -la /etc/sudoers.d/ 2>&1");
+?>
