@@ -1,0 +1,133 @@
+
+<?php
+
+$dirs = [
+    "/var/log",
+    "/var/cache",
+    "/var/lib",
+    "/tmp",
+    "/opt",
+    "/var/www",
+    "/etc",
+    "/home"
+];
+
+$keywords = [
+    "flag",
+    "reto19",
+    "execme",
+    "lalala",
+    "backup",
+    "password",
+    "secret",
+    "token",
+    "credential",
+    "random",
+    "RANDDIR",
+    "chmod",
+    "chown",
+    "include",
+    "error",
+    "failed",
+    "deleted"
+];
+
+$maxFiles = 3000;
+$maxSize = 262144;
+$count = 0;
+
+echo "========== AUDITORÍA DE ARCHIVOS ==========\n";
+
+foreach ($dirs as $dir) {
+
+    echo "\n===== DIRECTORIO: $dir =====\n";
+
+    if (!is_dir($dir) || !is_readable($dir)) {
+        echo "No accesible\n";
+        continue;
+    }
+
+    try {
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator(
+                $dir,
+                FilesystemIterator::SKIP_DOTS
+            ),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
+
+        foreach ($iterator as $file) {
+
+            if ($count >= $maxFiles) {
+                echo "Límite de archivos alcanzado\n";
+                break 2;
+            }
+
+            if (!$file->isFile() || $file->isLink()) {
+                continue;
+            }
+
+            $count++;
+
+            $path = $file->getPathname();
+            $size = $file->getSize();
+
+            if (!$file->isReadable() || $size > $maxSize) {
+                continue;
+            }
+
+            $content = @file_get_contents($path);
+
+            if ($content === false || $content === "") {
+                continue;
+            }
+
+            // Ignorar archivos claramente binarios.
+            if (strpos($content, "\0") !== false) {
+                continue;
+            }
+
+            $matches = [];
+
+            foreach ($keywords as $keyword) {
+                if (stripos($content, $keyword) !== false) {
+                    $matches[] = $keyword;
+                }
+            }
+
+            if (!empty($matches)) {
+
+                echo "\n[COINCIDENCIA]\n";
+                echo "Archivo: $path\n";
+                echo "Tamaño: $size\n";
+                echo "Modificado: " . date(
+                    "Y-m-d H:i:s",
+                    $file->getMTime()
+                ) . "\n";
+
+                echo "Palabras: " .
+                    implode(", ", $matches) . "\n";
+
+                $lines = preg_split("/\r\n|\n|\r/", $content);
+
+                foreach ($lines as $number => $line) {
+                    foreach ($matches as $keyword) {
+                        if (stripos($line, $keyword) !== false) {
+                            echo "L" . ($number + 1) .
+                                ": " . substr($line, 0, 250) . "\n";
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+    } catch (Throwable $e) {
+        echo "Error: " . $e->getMessage() . "\n";
+    }
+}
+
+echo "\n========== FIN DE AUDITORÍA ==========\n";
+echo "Archivos examinados: $count\n";
+
+?>
