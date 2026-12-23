@@ -1,0 +1,12 @@
+<?php
+
+$marker = "/tmp/execme_probe";
+
+if (file_exists($marker)) {
+    echo "POSITIVO: la instrucción se ha ejecutado.\n";
+    echo "PID del proceso creador no determinado.\n";
+} else {
+    echo "NEGATIVO: no se ha creado la marca.\n";
+}
+
+?>
