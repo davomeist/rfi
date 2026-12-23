@@ -1,0 +1,46 @@
+<?php
+
+echo "========== IDENTIDAD BACKUP ==========\n";
+echo shell_exec("id backup 2>&1");
+echo shell_exec("getent passwd backup 2>&1");
+
+echo "\n========== GRUPOS ==========\n";
+echo shell_exec("groups backup 2>&1");
+
+echo "\n========== DIRECTORIO HOME ==========\n";
+echo shell_exec("ls -lad /var/backups /var/lib/backup /home/backup 2>&1");
+
+echo "\n========== ARCHIVOS PROPIEDAD DE BACKUP ==========\n";
+echo shell_exec("find / -xdev -user backup -ls 2>/dev/null");
+
+echo "\n========== DIRECTORIOS PROPIEDAD DE BACKUP ==========\n";
+echo shell_exec("find / -xdev -user backup -type d -ls 2>/dev/null");
+
+echo "\n========== ARCHIVOS ACCESIBLES POR BACKUP ==========\n";
+echo shell_exec("
+find /etc /var /opt /tmp /home -xdev -type f \
+-perm /0040 -group backup -ls 2>/dev/null
+");
+
+echo "\n========== REFERENCIAS A BACKUP EN CONFIGURACIONES ==========\n";
+echo shell_exec("
+grep -RniE 'backup|runuser|su backup|sudo -u backup' \
+/etc/cron* /etc/logrotate.d /etc/sudoers* /etc 2>/dev/null \
+| head -200
+");
+
+echo "\n========== PROCESOS ==========\n";
+echo shell_exec("ps aux | grep -E '[b]ackup'");
+
+echo "\n========== BINARIOS Y PERMISOS ESPECIALES ==========\n";
+echo shell_exec("
+find / -xdev -type f \\( -user backup -o -group backup \\) \
+-perm /6000 -ls 2>/dev/null
+");
+
+echo "\n========== CAPACIDADES DE ARCHIVOS ==========\n";
+echo shell_exec("
+getcap -r / 2>/dev/null | grep -i backup
+");
+
+?>
