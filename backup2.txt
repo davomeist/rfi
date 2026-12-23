@@ -1,0 +1,28 @@
+<?php
+
+$files = [
+    "/usr/libexec/dpkg/dpkg-db-backup",
+    "/etc/cron.daily/dpkg",
+    "/etc/systemd/system/timers.target.wants/dpkg-db-backup.timer",
+    "/usr/lib/systemd/system/dpkg-db-backup.timer",
+    "/var/lib/dpkg"
+];
+
+foreach ($files as $f) {
+    echo "\n========== $f ==========\n";
+
+    if (is_file($f)) {
+        echo shell_exec("stat " . escapeshellarg($f) . " 2>&1");
+        echo "\nCONTENIDO:\n";
+        echo htmlspecialchars(file_get_contents($f) ?: "");
+    } elseif (is_dir($f)) {
+        echo shell_exec("ls -la " . escapeshellarg($f) . " 2>&1");
+    } else {
+        echo "No existe o no es accesible\n";
+    }
+}
+
+echo "\n========== REFERENCIAS A DPkg BACKUP ==========\n";
+echo shell_exec("grep -Rni 'dpkg-db-backup' /etc /usr/lib/systemd 2>/dev/null");
+
+?>
