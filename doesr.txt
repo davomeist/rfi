@@ -1,0 +1,31 @@
+<?php
+
+$files = [
+    "/usr/lib/systemd/system/sudo.service",
+    "/opt/src/execme.sh"
+];
+
+foreach ($files as $file) {
+    echo "\n===== $file =====\n";
+
+    clearstatcache(true, $file);
+
+    $s = stat($file);
+
+    if ($s) {
+        printf("UID: %d\n", $s["uid"]);
+        printf("GID: %d\n", $s["gid"]);
+        printf("Modo: %o\n", $s["mode"] & 07777);
+        printf("Tamaño: %d\n", $s["size"]);
+        printf("Modificable: %s\n", is_writable($file) ? "SI" : "NO");
+        printf("Propietario: %s\n", is_file($file) ? "Fichero" : "Otro");
+    }
+
+    echo "\nContenido:\n";
+    echo @file_get_contents($file);
+}
+
+echo "\n===== SYSTEMD =====\n";
+echo shell_exec("ps auxww | grep '[s]ystemd'");
+echo shell_exec("command -v systemctl");
+?>
