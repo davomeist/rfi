@@ -1,0 +1,18 @@
+<?php
+
+echo "========== PID 1 ==========\n";
+echo shell_exec("ps -p 1 -o pid,ppid,uid,euid,comm,args");
+
+echo "\n========== HIJOS DIRECTOS ==========\n";
+echo shell_exec("ps --ppid 1 -o pid,ppid,uid,euid,comm,args");
+
+echo "\n========== PROCESOS CAT ==========\n";
+echo shell_exec("ps -eo pid,ppid,uid,euid,comm,args | grep '[c]at -'");
+
+echo "\n========== PROCESOS EXECME ==========\n";
+echo shell_exec("pgrep -af 'execme.sh'");
+
+echo "\n========== CAPACIDADES PID 1 ==========\n";
+echo shell_exec("grep -E '^(Name|Uid|Gid|CapEff|CapPrm|NoNewPrivs):' /proc/1/status");
+
+?>
