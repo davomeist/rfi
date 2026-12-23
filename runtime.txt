@@ -1,0 +1,10 @@
+<?php
+echo "=== CGROUP ===\n";
+echo file_get_contents("/proc/1/cgroup");
+
+echo "\n=== MOUNTINFO ===\n";
+echo shell_exec("cat /proc/1/mountinfo | head -30");
+
+echo "\n=== PID 1 ===\n";
+echo shell_exec("ps -p 1 -o pid,ppid,user,stat,args");
+?>
